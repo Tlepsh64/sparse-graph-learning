@@ -157,7 +157,8 @@ class SFGraphPredictor(LatentGraphPredictor):
         # Compute loss
         # Prediction loss
         pred_loss = self.loss_fn(y_hat_loss, y_loss, mask)
-        b_loss = self.loss_fn(y_b, y_loss, mask)
+        if y_b is not None:
+            b_loss = self.loss_fn(y_b, y_loss, mask)
         # Graph loss
         score = connectivity['ll']
         graph_loss = self.sf_loss(score=score,
@@ -170,6 +171,7 @@ class SFGraphPredictor(LatentGraphPredictor):
         self.train_metrics.update(y_hat.detach(), y, mask)
         self.log_metrics(self.train_metrics, batch_size=batch.batch_size)
         self.log_loss('train', pred_loss, batch_size=batch.batch_size)
-        self.log_loss('train_baseline', b_loss, batch_size=batch.batch_size)
+        if y_b is not None:
+            self.log_loss('train_baseline', b_loss, batch_size=batch.batch_size)
         self.log_loss('graph', graph_loss, batch_size=batch.batch_size)
         return pred_loss + self.sf_weight * graph_loss

@@ -174,12 +174,13 @@ def run_experiment(cfg):
     # testing                              #
     ########################################
 
-    predictor.load_state_dict(
-        torch.load(checkpoint_callback.best_model_path,
-                   lambda storage, loc: storage)['state_dict'])
+    #predictor.load_state_dict(
+    #    torch.load(checkpoint_callback.best_model_path,
+    #               lambda storage, loc: storage)['state_dict'])
 
-    predictor.freeze()
-    trainer.test(predictor, dataloaders=dm.test_dataloader())
+    #predictor.freeze()
+    #trainer.test(predictor, dataloaders=dm.test_dataloader())
+    trainer.test(ckpt_path=checkpoint_callback.best_model_path, dataloaders=dm.test_dataloader())
 
 
 if __name__ == '__main__':
