@@ -166,6 +166,10 @@ def run_experiment(cfg):
 
     tsl.logger.info(f"Optimal MAE (analytical) {dataset.mae_optimal}")
 
+    print("Checking model parameters for requires_grad:")
+    for name, param in predictor.named_parameters():
+        print(f"Parameter: {name}, requires_grad: {param.requires_grad}")
+
     trainer.fit(predictor,
                 train_dataloaders=dm.train_dataloader(),
                 val_dataloaders=dm.val_dataloader())

@@ -1,0 +1,44 @@
+[2025-08-22 00:20:41,318][tsl][INFO] - 
+**** Experiment config ****
+tags:
+- synthetic
+- graph_id
+workers: 0
+num_threads: 1
+dataset:
+  name: gpolyvar
+  splits:
+    val_len: 0.1
+    test_len: 0.2
+window: 12
+horizon: 1
+stride: 1
+batch_size: 128
+epochs: 50
+patience: 400
+batches_epoch: -1
+graph_mode: sf
+mc_samples: 3
+lam: null
+sf_weight: 1.0
+use_baseline: rloo
+variance_reduced: false
+graph_module:
+  hparams:
+    k: 5
+    tau: 1.0
+    sampler: bes
+    dummy_nodes: 4
+clip_grad: true
+optimizer:
+  hparams:
+    lr: 0.05
+    weight_decay: 0.0
+experiment_name: graph_id
+run:
+  seed: 400640754
+  dir: /nfs/home/canzen/sparse-graph-learning/logs/synthetic/graph_id/bes/sf/mc_cnt_3/baseline_rloo_varred_False/2025-08-22_00-20-41
+  name: 2025-08-22_00-20-41_400640754
+
+[2025-08-22 00:20:48,558][tsl][INFO] - Fit and set scaler for target: StandardScaler(bias=(1, 1, 1), scale=(1, 1, 1))
+[2025-08-22 00:20:48,607][tsl][INFO] - Optimal MAE (analytical) 0.3191538155078888

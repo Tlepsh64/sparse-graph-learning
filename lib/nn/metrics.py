@@ -58,8 +58,58 @@ class MaskedScoreFuctionLoss(Metric):
         mask = self._check_mask(mask, cost)
         cost = torch.where(mask, cost, torch.zeros_like(cost))
         return cost, mask
+    
+    def update(self, score, y_hat, y, baseline=None, mask=None):
+        # make sure the score has a proper shape
+        if score.dim() == 1:
+            score = score[None]
+        score = rearrange(score, 'b n -> b 1 n 1')
+        # account for
+        score_mask = torch.isfinite(score)
+        if not score_mask.all():
+            warnings.warn("Nan values in scores.")
+            score = torch.where(score_mask, score, torch.zeros_like(score))
 
-    def update(self, score, y_hat, y, y_b=None, mask=None):
+        # make sure the mask has a proper shape
+        mask = self._check_mask(mask, y)
+        mask = mask.float() * score_mask.float()
+
+        cost, mask = self.compute_cost(y_hat, y, mask)
+        #print('(METRICS)cost requires grad:', cost.requires_grad)
+        #print('(METRICS)score requires grad:', score.requires_grad)
+        #print('(METRICS)baseline requires grad:', baseline.requires_grad)
+
+        if baseline is not None:
+            _check_same_shape(baseline, cost)
+            cost = cost - baseline
+            #print('(METRICS)cost-baseline requires grad:', cost.requires_grad)
+
+        # OLD: compute baseline
+        #if y_b is not None:
+        #    b, _ = self.compute_cost(y_b, y, mask)
+        #    cost = cost - b
+
+        # make sure the cost is considered as a constant
+        cost = cost.detach()
+        #print('(METRICS)detached cost requires grad:', cost.requires_grad)
+
+        # cost shape : b n
+        if self.lam is None:
+            lam = 1 / score.size(2)  # lam = 1 / num_nodes
+        else:
+            lam = self.lam
+        if self.variance_reduced:
+            # compute surrogate loss
+            val = cost * score + lam * cost * score.sum(-2, keepdims=True)
+            #print('(METRICS)surrogate loss requires grad:', val.requires_grad)
+        else:
+            # compute standard loss
+            val = cost * score.sum(-2, keepdims=True)
+            #print('(METRICS)standard loss requires grad:', val.requires_grad)
+        self.value += val.sum()
+        self.numel += mask.sum()
+
+    """def update(self, score, y_hat, y, y_b=None, mask=None):
         # make sure the score has a proper shape
         if score.dim() == 1:
             score = score[None]
@@ -96,7 +146,7 @@ class MaskedScoreFuctionLoss(Metric):
             # compute standard loss
             val = cost * score.sum(-2, keepdims=True)
         self.value += val.sum()
-        self.numel += mask.sum()
+        self.numel += mask.sum()"""
 
     def compute(self):
         if self.numel > 0:

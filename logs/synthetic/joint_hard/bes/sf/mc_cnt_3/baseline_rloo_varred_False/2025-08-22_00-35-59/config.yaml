@@ -1,0 +1,39 @@
+tags:
+- synthetic
+- joint_hard
+workers: 0
+num_threads: 1
+dataset:
+  name: gpolyvar
+  splits:
+    val_len: 0.1
+    test_len: 0.2
+window: 12
+horizon: 1
+stride: 1
+batch_size: 128
+epochs: 50
+patience: 400
+batches_epoch: -1
+graph_mode: sf
+mc_samples: 3
+lam: null
+sf_weight: 1.0
+use_baseline: rloo
+variance_reduced: false
+graph_module:
+  hparams:
+    k: 5
+    tau: 1.0
+    sampler: bes
+    dummy_nodes: 4
+clip_grad: true
+optimizer:
+  hparams:
+    lr: 0.05
+    weight_decay: 0.0
+experiment_name: joint_hard
+run:
+  seed: 379451232
+  dir: /nfs/home/canzen/sparse-graph-learning/logs/synthetic/joint_hard/bes/sf/mc_cnt_3/baseline_rloo_varred_False/2025-08-22_00-35-59
+  name: 2025-08-22_00-35-59_379451232
